@@ -44,10 +44,11 @@ jobs:
         with:
           ref: ${{ needs.create-tag.outputs.final_tag }}
 
+      # No registry-url: it makes setup-node write an .npmrc that expects a token,
+      # and npm then skips trusted publishing (OIDC).
       - uses: actions/setup-node@v6
         with:
           node-version: 24
-          registry-url: https://registry.npmjs.org
 
       - name: Install dependencies
         run: |
@@ -66,22 +67,26 @@ jobs:
           pnpm test
           pnpm typecheck
 
+      # Trusted publishing (OIDC, needs id-token: write and npm >= 11.5.1): no npm token.
+      # pnpm pack rewrites workspace:* dependencies to real versions; npm publishes the tarball.
       - name: Publish packages in dependency order
-        env:
-          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
         run: |
+          npm install -g npm@latest
           export VERSION="${VERSION#v}"
           publish_package() {
-            local package_name="$1"
-            if npm view "${package_name}@${VERSION}" version --registry=https://registry.npmjs.org >/dev/null 2>&1; then
+            local package_name="$1" package_dir="$2"
+            if npm view "${package_name}@${VERSION}" version >/dev/null 2>&1; then
               echo "${package_name}@${VERSION} is already published."
               return
             fi
-            pnpm --filter "$package_name" publish --access public --no-git-checks
+            local pack_dir
+            pack_dir=$(mktemp -d)
+            (cd "$package_dir" && pnpm pack --pack-destination "$pack_dir")
+            npm publish "$pack_dir"/*.tgz --access public --provenance
           }
 
-          publish_package @e2ee-lib/oqs-kek
-          publish_package @e2ee-lib/e2ee-auth
-          publish_package @e2ee-lib/offline-provider
-          publish_package @e2ee-lib/realtime
-          publish_package @e2ee-lib/import-export-suite
+          publish_package @e2ee-lib/oqs-kek packages/oqs-kek
+          publish_package @e2ee-lib/e2ee-auth packages/e2ee-auth
+          publish_package @e2ee-lib/offline-provider packages/offline-provider
+          publish_package @e2ee-lib/realtime packages/realtime
+          publish_package @e2ee-lib/import-export-suite packages/import-export-suite
