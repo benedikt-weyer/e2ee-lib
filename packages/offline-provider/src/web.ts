@@ -227,3 +227,4 @@ function decodeBytes(value: string) {
 
   return bytes;
 }
+export { createWebOfflineRecordStore, IndexedDbOfflineRecordsDatabase } from './records-web';

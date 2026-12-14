@@ -10,3 +10,17 @@ export {
   type StoredOfflineNote,
   type SyncedNoteMetadata,
 } from './core';
+export {
+  MemoryOfflineRecordsDatabase,
+  OfflineRecordStore,
+  createMemoryOfflineRecordStore,
+  type NewOfflineOperation,
+  type OfflineEnqueueOptions,
+  type OfflineFlushOptions,
+  type OfflineFlushResult,
+  type OfflineOperation,
+  type OfflineOperationKind,
+  type OfflineRecord,
+  type OfflineRecordStoreSnapshot,
+  type OfflineRecordsDatabase,
+} from './records';

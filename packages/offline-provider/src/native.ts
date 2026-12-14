@@ -142,3 +142,4 @@ function mapChangeRow(row: Record<string, unknown>): OfflineChange {
     type: row.change_type === 'delete' ? 'delete' : 'upsert',
   };
 }
+export { createNativeOfflineRecordStore } from './records-native';

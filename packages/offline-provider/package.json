@@ -15,9 +15,13 @@
   "exports": {
     ".": "./src/index.ts",
     "./native": "./src/native.ts",
-    "./web": "./src/web.ts"
+    "./web": "./src/web.ts",
+    "./records": "./src/records.ts",
+    "./records/web": "./src/records-web.ts",
+    "./records/native": "./src/records-native.ts"
   },
   "scripts": {
+    "test": "vitest run",
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
@@ -27,6 +31,8 @@
     "uuid": "^11.1.0"
   },
   "devDependencies": {
-    "typescript": "6.0.3"
+    "fake-indexeddb": "^6.2.5",
+    "typescript": "6.0.3",
+    "vitest": "4.1.8"
   }
 }
